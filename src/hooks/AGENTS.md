@@ -124,7 +124,7 @@ the hook unmounts) pending updates are flushed to the old controller and the ove
 Import hooks directly from their files (no barrel exports):
 
 ```tsx
-import { useSetSyncConfig, useWledFullConfig } from '@/hooks/useWled'
+import { useSetConfig, useWledFullConfig } from '@/hooks/useWled'
 import { useSegmentOperations } from '@/hooks/useSegmentOperations'
 import { getQueryKeys } from '@/hooks/useQueryKeys'
 ```

@@ -98,6 +98,7 @@ export function WifiScreen({ onBack }: WifiScreenProps) {
     >
       <RebootPrompt
         baseUrl={baseUrl}
+        disabled={isSaving}
         show={isDirty}
         onSaveBeforeReboot={save}
         message="WiFi changes require a device reboot to take effect."
