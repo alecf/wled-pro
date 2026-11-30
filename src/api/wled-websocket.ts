@@ -26,6 +26,8 @@ export class WledWebSocket {
   private live = false
   /** When the last live frame arrived over this connection (0 = none since `lv:true`) */
   private lastLiveFrameAt = 0
+  /** When this connection last sent `lv:true` (WLED may not have sent a frame yet) */
+  private lastLiveRequestAt = 0
 
   constructor(baseUrl: string, callbacks: WledWebSocketCallbacks = {}) {
     this.baseUrl = baseUrl
@@ -64,7 +66,7 @@ export class WledWebSocket {
         this.reconnectAttempts = 0
         this.setStatus('connected')
         // WLED forgets the live client when its connection closes
-        if (this.live) this.ws?.send(JSON.stringify({ lv: true }))
+        if (this.live) this.requestLive()
       }
 
       this.ws.onmessage = (event) => {
@@ -167,10 +169,19 @@ export class WledWebSocket {
     if (this.ws?.readyState !== WebSocket.OPEN) return
     if (on) {
       this.lastLiveFrameAt = 0
-      this.ws.send(JSON.stringify({ lv: true }))
-    } else if (Date.now() - this.lastLiveFrameAt < LIVE_HELD_MS) {
+      this.requestLive()
+    } else if (
+      // Frames are still arriving, or we asked so recently that the first may not have yet
+      Date.now() - Math.max(this.lastLiveFrameAt, this.lastLiveRequestAt) <
+      LIVE_HELD_MS
+    ) {
       this.ws.send(JSON.stringify({ lv: false }))
     }
+  }
+
+  private requestLive(): void {
+    this.lastLiveRequestAt = Date.now()
+    this.ws?.send(JSON.stringify({ lv: true }))
   }
 
   requestFullState(): void {

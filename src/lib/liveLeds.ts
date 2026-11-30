@@ -48,8 +48,9 @@ export function parseLiveJson(json: unknown): LiveFrame | null {
   const rgb = new Uint8Array(leds.length * 3)
   leds.forEach((led, i) => {
     // RRGGBB; take the last 6 digits in case a firmware sends WWRRGGBB
-    const value = typeof led === 'string' ? parseInt(led.slice(-6), 16) : Number.NaN
-    if (Number.isNaN(value)) return
+    const hex = typeof led === 'string' ? led.slice(-6) : ''
+    if (!/^[0-9a-f]{6}$/i.test(hex)) return
+    const value = parseInt(hex, 16)
     rgb[i * 3] = (value >> 16) & 0xff
     rgb[i * 3 + 1] = (value >> 8) & 0xff
     rgb[i * 3 + 2] = value & 0xff

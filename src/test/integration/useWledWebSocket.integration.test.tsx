@@ -97,6 +97,20 @@ describe('useWledWebSocket against a fake device', () => {
       expect(liveRequests().map((r) => r.json)).toEqual([{ lv: true }, { lv: false }])
     })
 
+    it('sends {lv:false} when hidden before the first frame arrives', async () => {
+      const { result } = await renderConnected()
+      let unsubscribe = () => {}
+      act(() => {
+        unsubscribe = result.current.subscribeLive(() => {})
+      })
+      // Synchronously, so no frame can have arrived yet
+      act(() => unsubscribe())
+      await waitFor(() =>
+        expect(liveRequests().map((r) => r.json)).toEqual([{ lv: true }, { lv: false }]),
+      )
+      expect(device.sim.isStreamingLive).toBe(false)
+    })
+
     it("doesn't send {lv:false} once frames stopped (another client took the stream)", async () => {
       device.sim.applyState(red)
       const { result } = await renderConnected()

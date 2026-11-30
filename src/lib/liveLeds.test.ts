@@ -43,6 +43,8 @@ describe('parseLiveJson', () => {
 
   it('leaves unreadable entries black and rejects other shapes', () => {
     expect(parseLiveJson({ leds: ['zz', 5] })?.rgb).toEqual(new Uint8Array(6))
+    // Partly valid hex is unreadable too, not a different color
+    expect(parseLiveJson({ leds: ['FFZZ00'] })?.rgb).toEqual(new Uint8Array(3))
     expect(parseLiveJson({ state: {} })).toBeNull()
     expect(parseLiveJson(null)).toBeNull()
   })

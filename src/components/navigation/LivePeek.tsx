@@ -38,6 +38,13 @@ function drawFrame(
     image.data[p + 2] = rgb[i + 2]
     image.data[p + 3] = 255
   }
+  // A short frame leaves the rest of the reused image black, not the previous frame's colors
+  for (let p = Math.ceil(rgb.length / 3) * 4; p < image.data.length; p += 4) {
+    image.data[p] = 0
+    image.data[p + 1] = 0
+    image.data[p + 2] = 0
+    image.data[p + 3] = 255
+  }
   ctx.putImageData(image, 0, 0)
 }
 
