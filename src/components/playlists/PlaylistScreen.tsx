@@ -316,12 +316,15 @@ function PlaylistEditor({
                         <Label className="text-xs text-muted-foreground">Duration (seconds)</Label>
                         <input
                           type="number"
-                          min="1"
+                          min="0"
                           max="6553"
+                          step="0.1"
                           value={item.duration}
-                          onChange={(e) =>
-                            handleDurationChange(index, parseInt(e.target.value, 10) || 10)
-                          }
+                          onChange={(e) => {
+                            // 0 holds the entry until it's advanced manually; WLED keeps tenths
+                            const seconds = parseFloat(e.target.value)
+                            handleDurationChange(index, Number.isNaN(seconds) ? 10 : seconds)
+                          }}
                           className="w-full h-8 rounded-md border border-input bg-background px-2 py-1 text-sm"
                         />
                       </div>

@@ -11,6 +11,8 @@ interface MasterControlsProps {
   disabled?: boolean
   onActivateSleepTimer?: () => void
   sleepTimerActive?: boolean
+  /** Disable the sleep timer button, e.g. while starting the timer */
+  sleepTimerPending?: boolean
 }
 
 export function MasterControls({
@@ -21,6 +23,7 @@ export function MasterControls({
   disabled,
   onActivateSleepTimer,
   sleepTimerActive,
+  sleepTimerPending = false,
 }: MasterControlsProps) {
   const brightnessPercent = Math.round((brightness / 255) * 100)
 
@@ -51,7 +54,7 @@ export function MasterControls({
             sleepTimerActive && 'bg-blue-500 hover:bg-blue-600 shadow-lg shadow-blue-500/25',
           )}
           onClick={onActivateSleepTimer}
-          disabled={disabled}
+          disabled={disabled || sleepTimerPending}
           title="Activate sleep timer"
         >
           <Timer className="h-5 w-5" />
