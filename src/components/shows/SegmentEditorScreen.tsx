@@ -49,11 +49,8 @@ export function SegmentEditorScreen({
   const [activeColorIndex, setActiveColorIndex] = useState<number | null>(null)
 
   const currentEffect = effects.find((e) => e.id === segment.fx)
-  const colors: SegmentColor[] = segment.col || [
-    [0, 0, 0],
-    [0, 0, 0],
-    [0, 0, 0],
-  ]
+  // WLED segments can store fewer than 3 slots; pad so every slot the effect uses has a color
+  const colors: SegmentColor[] = [0, 1, 2].map((i) => segment.col?.[i] ?? [0, 0, 0])
 
   const handleColorChange = (index: number, color: SegmentColor) => {
     const newColors = [...colors]

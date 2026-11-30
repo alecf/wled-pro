@@ -151,6 +151,7 @@ export function PresetsScreen({ onEditCurrentState, onEditPreset }: PresetsScree
           onBrightnessChange={setBrightness}
           onActivateSleepTimer={() => sleepTimer.start(state.nl)}
           sleepTimerActive={state.nl.on}
+          sleepTimerPending={sleepTimer.pending !== null}
         />
       )}
 
