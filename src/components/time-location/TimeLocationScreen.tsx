@@ -99,6 +99,7 @@ export function TimeLocationScreen({ onBack }: TimeLocationScreenProps) {
     >
       <RebootPrompt
         baseUrl={baseUrl}
+        disabled={isSaving}
         show={isDirty}
         onSaveBeforeReboot={save}
         message="For schedule features to work correctly, reboot after saving changes."

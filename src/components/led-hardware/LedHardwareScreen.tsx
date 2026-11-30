@@ -104,6 +104,7 @@ export function LedHardwareScreen({ onBack }: LedHardwareScreenProps) {
     >
       <RebootPrompt
         baseUrl={baseUrl}
+        disabled={isSaving}
         show
         title={isDirty || needsReboot ? 'Reboot Recommended' : 'Reboot Device'}
         onSaveBeforeReboot={isDirty ? save : undefined}

@@ -10,6 +10,6 @@ export function useGoBack() {
   const canGoBack = useCanGoBack()
   return useCallback(() => {
     if (canGoBack) router.history.back()
-    else router.navigate({ to: '/shows' })
+    else router.navigate({ to: '/shows', replace: true })
   }, [router, canGoBack])
 }

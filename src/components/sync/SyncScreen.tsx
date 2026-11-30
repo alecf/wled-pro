@@ -70,6 +70,7 @@ export function SyncScreen({ onBack }: SyncScreenProps) {
     >
       <RebootPrompt
         baseUrl={baseUrl}
+        disabled={isSaving}
         show={isDirty}
         onSaveBeforeReboot={save}
         message="Some sync settings require a device reboot to take effect."
