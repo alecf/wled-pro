@@ -108,6 +108,10 @@ export interface LedInfo {
   cct: boolean
   rgbw: boolean
   wv: number
+  /** Light capabilities of all segments ANDed: 1 = RGB, 2 = white channel, 4 = CCT */
+  lc?: number
+  /** Light capabilities per segment slot (same bits as `lc`) */
+  seglc?: number[]
 }
 
 export interface WifiInfo {

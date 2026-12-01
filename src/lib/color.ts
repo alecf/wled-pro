@@ -26,6 +26,11 @@ export function includesColor(colors: readonly SegmentColor[], color: SegmentCol
   return colors.some((c) => sameColor(c, color))
 }
 
+/** `color` with its white channel set (0-255) */
+export function withWhite([r, g, b]: SegmentColor, white: number): SegmentColor {
+  return [r, g, b, white]
+}
+
 /** `rgb` with `previous`'s white channel kept (pickers set only RGB; RGBW strips keep their W) */
 export function withWhiteOf(rgb: RGB, previous: SegmentColor | undefined): SegmentColor {
   return previous?.length === 4 ? [...rgb, previous[3]] : rgb

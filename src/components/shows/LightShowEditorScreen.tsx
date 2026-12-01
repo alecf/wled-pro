@@ -243,6 +243,7 @@ function LightShowEditor({
         namePlaceholder={getSegmentLabel({ ...selectedSegment, n: '' }, globalSegments, 40).display}
         effects={effects}
         palettes={palettes ?? []}
+        hasWhite={((info?.leds.lc ?? 0) & 2) !== 0}
         onUpdate={(updates) => segmentOps.updateSegment(selectedSegment.id, updates)}
         onBack={() => {
           setView('list')
