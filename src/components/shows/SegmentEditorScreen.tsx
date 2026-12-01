@@ -33,6 +33,8 @@ interface SegmentEditorScreenProps {
   namePlaceholder?: string
   effects: Effect[]
   palettes: PaletteWithColors[]
+  /** The segment has a settable white channel (`hasWhiteChannel`), so colors get a White slider */
+  hasWhite?: boolean
   onUpdate: (updates: Partial<Segment>) => void
   onBack: () => void
 }
@@ -43,6 +45,7 @@ export function SegmentEditorScreen({
   namePlaceholder,
   effects,
   palettes,
+  hasWhite = false,
   onUpdate,
   onBack,
 }: SegmentEditorScreenProps) {
@@ -176,6 +179,7 @@ export function SegmentEditorScreen({
               <div className="flex justify-center pt-2">
                 <ColorPicker
                   color={colors[activeColorIndex]}
+                  showWhite={hasWhite}
                   onChange={(color) => handleColorChange(activeColorIndex, color)}
                 />
               </div>

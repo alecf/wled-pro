@@ -48,7 +48,8 @@ update the save sends).
 ### SegmentEditorScreen
 
 Per-segment editing: name (`n`; sent empty to clear it on the device), effect picker, effect
-parameters (sliders and `o1`-`o3` checkboxes), colors (only the slots the effect uses), palette,
+parameters (sliders and `o1`-`o3` checkboxes), colors (only the slots the effect uses; a White
+slider when `hasWhiteChannel` says the segment has a settable white channel), palette,
 brightness, LED range. The UI
 shows the last LED as `stop - 1` (WLED's `stop` is exclusive).
 

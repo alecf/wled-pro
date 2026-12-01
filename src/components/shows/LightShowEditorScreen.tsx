@@ -19,6 +19,7 @@ import { useNextPresetId, usePresets, useSavePreset } from '@/hooks/usePresets'
 import { useSegmentDefinitions } from '@/hooks/useSegmentDefinitions'
 import { useSegmentOperations } from '@/hooks/useSegmentOperations'
 import { useWledPalettesWithColors } from '@/hooks/useWled'
+import { hasWhiteChannel } from '@/lib/color'
 import { globalSegmentsToWledSegments, hasOneBigSegment } from '@/lib/lightshow'
 import { getSegmentLabel } from '@/lib/segmentLabeling'
 import { repairSegments, toSegment } from '@/lib/segmentUtils'
@@ -243,6 +244,7 @@ function LightShowEditor({
         namePlaceholder={getSegmentLabel({ ...selectedSegment, n: '' }, globalSegments, 40).display}
         effects={effects}
         palettes={palettes ?? []}
+        hasWhite={hasWhiteChannel(info?.leds, selectedSegment.id)}
         onUpdate={(updates) => segmentOps.updateSegment(selectedSegment.id, updates)}
         onBack={() => {
           setView('list')

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hexToRgb, includesColor, rgbToHex } from './color'
+import { hasWhiteChannel, hexToRgb, rgbToHex, sameRgb } from './color'
 
 describe('color', () => {
   it('converts between RGB and hex', () => {
@@ -14,8 +14,19 @@ describe('color', () => {
     expect(hexToRgb('red')).toBeNull()
   })
 
-  it('finds a color in a list', () => {
-    expect(includesColor([[1, 2, 3]], [1, 2, 3])).toBe(true)
-    expect(includesColor([[1, 2, 3]], [1, 2, 4])).toBe(false)
+  it('compares RGB, ignoring white', () => {
+    expect(sameRgb([1, 2, 3], [1, 2, 3, 80])).toBe(true)
+    expect(sameRgb([1, 2, 3], [1, 2, 4])).toBe(false)
+  })
+
+  it("reads a segment's white channel from its light capabilities", () => {
+    // Per segment first: one RGB-only segment doesn't hide white on an RGBW one
+    expect(hasWhiteChannel({ lc: 1, seglc: [1, 3] }, 1)).toBe(true)
+    expect(hasWhiteChannel({ lc: 1, seglc: [1, 3] }, 0)).toBe(false)
+    // Auto-white (white derived from RGB) clears the bit even with rgbw
+    expect(hasWhiteChannel({ lc: 1, rgbw: true }, 0)).toBe(false)
+    expect(hasWhiteChannel({ lc: 3 }, 5)).toBe(true)
+    expect(hasWhiteChannel({ rgbw: true }, 0)).toBe(true)
+    expect(hasWhiteChannel(undefined, 0)).toBe(false)
   })
 })

@@ -181,8 +181,11 @@ copied class strings.
 
 - **ColorSwatch** (`color`, `size`, `onClick` makes it a button), **ColorSwatchRow** (`colors`,
   `size`, `onColorClick`).
-- **ColorPicker**: preset swatches plus the browser's native color input. `color: RGB`,
-  `onChange(rgb)`. Hex conversion is in `src/lib/color.ts`.
+- **ColorPicker**: preset swatches plus the browser's native color input. `color: SegmentColor`,
+  `onChange(color)`. Picks set RGB and keep an RGBW color's white channel; with `showWhite`
+  (`hasWhiteChannel(info.leds, segmentId)` in `src/lib/color.ts`) a White slider sets
+  it, so white set elsewhere can always be changed or cleared. Hex conversion is in
+  `src/lib/color.ts`.
 - **PaletteColorStrip**: gradient preview. `colors`, `height`. Gradients come from
   `paletteGradient` (`src/lib/segmentPreview.ts`), which also resolves dynamic palettes
   (`"c1"`..`"c3"`) from a segment's colors.
