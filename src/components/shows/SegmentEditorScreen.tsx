@@ -33,7 +33,7 @@ interface SegmentEditorScreenProps {
   namePlaceholder?: string
   effects: Effect[]
   palettes: PaletteWithColors[]
-  /** The strip has a white channel (RGBW), so colors get a White slider */
+  /** The segment has a settable white channel (`hasWhiteChannel`), so colors get a White slider */
   hasWhite?: boolean
   onUpdate: (updates: Partial<Segment>) => void
   onBack: () => void
@@ -179,8 +179,7 @@ export function SegmentEditorScreen({
               <div className="flex justify-center pt-2">
                 <ColorPicker
                   color={colors[activeColorIndex]}
-                  // WLED reports RGBW colors as 4 values, even when `lc` (ANDed) says no white
-                  showWhite={hasWhite || colors.some((c) => c.length === 4)}
+                  showWhite={hasWhite}
                   onChange={(color) => handleColorChange(activeColorIndex, color)}
                 />
               </div>

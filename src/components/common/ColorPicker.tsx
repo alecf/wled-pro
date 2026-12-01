@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react'
 import { RangeInput } from '@/components/common/RangeInput'
-import { hexToRgb, includesColor, rgbToHex, withWhite, withWhiteOf } from '@/lib/color'
+import { hexToRgb, rgbToHex, sameRgb, withWhite, withWhiteOf } from '@/lib/color'
 import { cn } from '@/lib/utils'
 import type { RGB, SegmentColor } from '@/types/wled'
 
@@ -37,7 +37,8 @@ interface ColorPickerProps {
  */
 export function ColorPicker({ color, onChange, showWhite = false }: ColorPickerProps) {
   const hex = rgbToHex(color)
-  const isCustom = !includesColor(PRESET_COLORS, color)
+  // Presets are RGB: the white channel (the White slider) doesn't change which one is marked
+  const isCustom = !PRESET_COLORS.some((preset) => sameRgb(preset, color))
   const pick = (rgb: RGB) => onChange(withWhiteOf(rgb, color))
 
   return (
@@ -45,7 +46,7 @@ export function ColorPicker({ color, onChange, showWhite = false }: ColorPickerP
       <div className="flex flex-wrap justify-center gap-2.5">
         {PRESET_COLORS.map((preset) => {
           const presetHex = rgbToHex(preset)
-          const selected = includesColor([preset], color)
+          const selected = sameRgb(preset, color)
           return (
             <button
               key={presetHex}

@@ -24,12 +24,12 @@ describe('ColorPicker', () => {
     expect(onChange).toHaveBeenCalledWith([0x12, 0x34, 0x56])
   })
 
-  it("keeps an RGBW color's white channel and doesn't mark an RGB preset for it", async () => {
+  it("keeps an RGBW color's white channel and marks the preset with its RGB", async () => {
     const onChange = vi.fn()
     render(<ColorPicker color={[255, 160, 0, 80]} onChange={onChange} />)
     expect(screen.getByRole('button', { name: 'Color #ffa000' })).toHaveAttribute(
       'aria-pressed',
-      'false',
+      'true',
     )
     await userEvent.click(screen.getByRole('button', { name: 'Color #0000ff' }))
     expect(onChange).toHaveBeenCalledWith([0, 0, 255, 80])
