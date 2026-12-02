@@ -36,6 +36,9 @@ interface RebootPromptProps {
   buttonLabel?: string
   /** If set, ask for confirmation with this text before rebooting */
   confirmMessage?: string
+  /** Disable the button, e.g. while the screen's own Save is running (so a Save & Reboot
+   * can't join that save and reboot without the edits made after it started) */
+  disabled?: boolean
 }
 
 /**
@@ -51,6 +54,7 @@ export function RebootPrompt({
   message = 'Some changes require a device reboot to take effect.',
   buttonLabel = onSaveBeforeReboot ? 'Save & Reboot' : 'Reboot Now',
   confirmMessage,
+  disabled = false,
 }: RebootPromptProps) {
   const reboot = useRebootDevice(baseUrl)
   const [rebootState, setRebootState] = useState<
@@ -87,6 +91,8 @@ export function RebootPrompt({
   }
 
   const handleReboot = async () => {
+    // A confirmation dialog opened before the screen's Save started can still get here
+    if (disabled) return
     try {
       if (onSaveBeforeReboot) {
         // Leave idle first so the button is disabled (and the banner stays up) while saving
@@ -136,7 +142,7 @@ export function RebootPrompt({
         variant="outline"
         size="sm"
         className="border-yellow-500/20"
-        disabled={rebootState !== 'idle'}
+        disabled={disabled || rebootState !== 'idle'}
       >
         {rebootState === 'success' ? (
           <Check className="h-4 w-4 mr-2" />
