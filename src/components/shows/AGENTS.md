@@ -41,12 +41,15 @@ which removes inactive slots only, so it can't renumber the kept ids `0..n-1`.
 preset's own `on`/`bri` (and its `ql` when overwriting). Any segment field the editor can change
 must be listed in `DEVICE_SEGMENT_KEYS` (`src/lib/wled-state.ts`) or it is silently not sent.
 
-**Composed hooks:** `useControllerContext` (state + `queueUpdate` / `send`), `useSegmentOperations`.
+**Composed hooks:** `useControllerContext`, `useSegmentOperations` (its `onSegmentsChange` is
+`useLivePreview`'s `preview`), `useLivePreview` (live preview, Cancel's restore, and the `seg`
+update the save sends).
 
 ### SegmentEditorScreen
 
 Per-segment editing: name (`n`; sent empty to clear it on the device), effect picker, effect
-parameters (sliders and `o1`-`o3` checkboxes), colors (only the slots the effect uses), palette,
+parameters (sliders and `o1`-`o3` checkboxes), colors (only the slots the effect uses; a White
+slider when `hasWhiteChannel` says the segment has a settable white channel), palette,
 brightness, LED range. The UI
 shows the last LED as `stop - 1` (WLED's `stop` is exclusive).
 
