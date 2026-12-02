@@ -168,18 +168,21 @@ export class WledWebSocket {
     this.live = on
     if (this.ws?.readyState !== WebSocket.OPEN) return
     if (on) {
-      this.lastLiveFrameAt = 0
       this.requestLive()
     } else if (
-      // Frames are still arriving, or we asked so recently that the first may not have yet
-      Date.now() - Math.max(this.lastLiveFrameAt, this.lastLiveRequestAt) <
-      LIVE_HELD_MS
+      // Frames are still arriving here, or we asked so recently that the first hasn't yet. Once
+      // a frame has arrived, only recent frames count: frames that stopped mean another client
+      // took the stream, and {lv:false} would stop theirs.
+      this.lastLiveFrameAt > 0
+        ? Date.now() - this.lastLiveFrameAt < LIVE_HELD_MS
+        : Date.now() - this.lastLiveRequestAt < LIVE_HELD_MS
     ) {
       this.ws.send(JSON.stringify({ lv: false }))
     }
   }
 
   private requestLive(): void {
+    this.lastLiveFrameAt = 0
     this.lastLiveRequestAt = Date.now()
     this.ws?.send(JSON.stringify({ lv: true }))
   }
