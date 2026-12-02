@@ -91,6 +91,8 @@ export function RebootPrompt({
   }
 
   const handleReboot = async () => {
+    // A confirmation dialog opened before the screen's Save started can still get here
+    if (disabled) return
     try {
       if (onSaveBeforeReboot) {
         // Leave idle first so the button is disabled (and the banner stays up) while saving

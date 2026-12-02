@@ -94,7 +94,11 @@ export function SegmentEditorScreen({
           </Label>
           <Select
             value={segment.fx.toString()}
-            onValueChange={(value) => onUpdate({ fx: parseInt(value, 10) })}
+            onValueChange={(value) => {
+              // The new effect may not use the open color slot
+              setActiveColorIndex(null)
+              onUpdate({ fx: parseInt(value, 10) })
+            }}
           >
             <SelectTrigger className="w-full">
               <SelectValue>
@@ -179,7 +183,9 @@ export function SegmentEditorScreen({
               <div className="flex justify-center pt-2">
                 <ColorPicker
                   color={colors[activeColorIndex]}
-                  showWhite={hasWhite}
+                  // Also when a color already has white, so it can be cleared even where the
+                  // capabilities don't say (e.g. a preset segment the device isn't running)
+                  showWhite={hasWhite || colors.some((c) => (c[3] ?? 0) > 0)}
                   onChange={(color) => handleColorChange(activeColorIndex, color)}
                 />
               </div>
