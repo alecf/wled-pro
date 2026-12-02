@@ -169,7 +169,9 @@ export class WledWebSocket {
    * `{"lv"}` must be sent on its own: WLED ignores state changes in the same message.
    * `{"lv":false}` from any client stops the stream, so it's only sent while frames are
    * arriving here: on hide if one came in the last 250 ms, else when the next one arrives (a
-   * frame proves this client still holds the stream; none means another client took it).
+   * frame proves this client still holds the stream; none means another client took it). That
+   * leaves only a race of a few tens of ms: another client taking the stream just as the stop
+   * is sent.
    */
   setLive(on: boolean): void {
     if (this.live === on) return
@@ -187,6 +189,8 @@ export class WledWebSocket {
 
   private requestLive(): void {
     this.lastLiveFrameAt = 0
+    // A stop sent for an earlier stream mustn't delay stopping this one
+    this.lastLiveStopAt = 0
     this.ws?.send(JSON.stringify({ lv: true }))
   }
 

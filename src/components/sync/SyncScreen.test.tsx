@@ -1,4 +1,5 @@
-import { screen, waitFor } from '@testing-library/react'
+import { QueryClient } from '@tanstack/react-query'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { useFakeWled } from '@/test/fake-wled/adapters/vitest'
@@ -26,6 +27,32 @@ describe('SyncScreen', () => {
     expect(cfg().if.sync.send).toMatchObject({ hue: true, grp: 1 })
     // Only the edited field is sent, so a stale cached sibling can't undo a change made elsewhere
     expect(configPosts(device)).toEqual([{ if: { sync: { recv: { col: false } } } }])
+  })
+
+  it("doesn't save a sibling changed elsewhere after the screen loaded", async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    await renderWithController(device, <SyncScreen onBack={() => {}} />, queryClient)
+    await screen.findByText('Receive Colors')
+    await userEvent.click(rowControl('Receive Colors'))
+    // WLED's own UI turns off Receive Brightness, and the config is read again
+    cfg().if.sync.recv.bri = false
+    await act(() => queryClient.refetchQueries())
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => expect(configPosts(device)).toHaveLength(1))
+    expect(configPosts(device)[0]).toEqual({ if: { sync: { recv: { col: false } } } })
+  })
+
+  it("doesn't POST when every edit was changed back", async () => {
+    await renderSync()
+    await userEvent.click(rowControl('Receive Colors'))
+    await userEvent.click(rowControl('Receive Colors'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    // The edits are cleared (Save goes away) without a request
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument(),
+    )
+    expect(configPosts(device)).toEqual([])
   })
 
   it('enables MQTT with a broker and password', async () => {

@@ -322,10 +322,7 @@ export class FakeWled {
     this.sendLiveFrame()
   }
 
-  /**
-   * Send the live client a frame: when the stream starts, after every state change, and every
-   * `liveFrameIntervalMs` if set (real WLED sends one every ~40 ms).
-   */
+  /** Set (or clear) the live client, and run the frame timer while there is one */
   private setLiveClient(client: SimWsClient | null) {
     this.liveClient = client
     if (this.liveTimer) clearInterval(this.liveTimer)
@@ -335,6 +332,10 @@ export class FakeWled {
     }
   }
 
+  /**
+   * Send the live client a frame: when the stream starts, after every state change, and every
+   * `liveFrameIntervalMs` if set (real WLED sends one every ~40 ms).
+   */
   private sendLiveFrame() {
     this.liveClient?.send(liveFrameBinary(this.state, this.info.leds.count))
   }

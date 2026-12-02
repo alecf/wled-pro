@@ -68,7 +68,8 @@ Integration tests live in `src/test/integration/*.integration.test.ts(x)`.
 ### Screen tests
 
 Screens that read `useControllerContext()` render through
-`renderWithController(device, <Screen onBack={() => {}} />)` (`src/test/renderWithController.tsx`),
+`renderWithController(device, <Screen onBack={() => {}} />)` (`src/test/renderWithController.tsx`;
+pass a `QueryClient` as the third argument to refetch from the test),
 which opens a real `useWledWebSocket` connection to the fake device, like the `_controller`
 layout does. Drive the screen with `@testing-library/user-event` and assert what the device
 received (`sim.cfg`, `sim.state`, `sim.presets`, `sim.files`), not hooks or props: those tests
