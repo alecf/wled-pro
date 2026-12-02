@@ -171,6 +171,7 @@ export function SchedulesScreen({ onBack }: SchedulesScreenProps) {
     <SettingsPage title="Schedules" onBack={onBack} isLoading={isLoading}>
       <RebootPrompt
         baseUrl={baseUrl}
+        disabled={setConfig.isPending}
         show={needsReboot}
         title="Reboot Required"
         message="Schedule changes require a device reboot to take effect."
