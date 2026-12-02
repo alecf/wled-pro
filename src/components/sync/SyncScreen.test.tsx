@@ -24,8 +24,8 @@ describe('SyncScreen', () => {
     await waitFor(() => expect(cfg().if.sync.recv.col).toBe(false))
     expect(cfg().if.sync.recv).toMatchObject({ bri: true, fx: true, grp: 1 })
     expect(cfg().if.sync.send).toMatchObject({ hue: true, grp: 1 })
-    // Only the edited section is sent
-    expect(configPosts(device).some((body) => JSON.stringify(body).includes('mqtt'))).toBe(false)
+    // Only the edited field is sent, so a stale cached sibling can't undo a change made elsewhere
+    expect(configPosts(device)).toEqual([{ if: { sync: { recv: { col: false } } } }])
   })
 
   it('enables MQTT with a broker and password', async () => {

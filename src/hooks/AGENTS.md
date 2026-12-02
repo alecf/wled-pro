@@ -33,7 +33,9 @@ Hooks are organized by domain/feature rather than by query vs mutation type.
   made while the save was in flight are kept, and `isSaving` covers the POST and the refetch. A
   failed save keeps the edits. `save` throws (for RebootPrompt); `handleSave` toasts. `toPatch`
   should send only the fields the screen edits when a section holds fields it doesn't show:
-  the cached config can be stale and would revert changes made elsewhere
+  the cached config can be stale and would revert changes made elsewhere.
+  `changedFields(server, formData)` (`src/lib/configDiff.ts`) gives just the changed fields
+  (Sync uses it; WLED keeps every cfg field a POST leaves out)
 - **useGoBack.ts** - Back for settings screens: history back, or `/shows` when opened directly
 - **useLivePreview.ts** - The light show editor's live preview: `preview(segments)` (no-op while
   off), `setLivePreview(enabled, segments)`, `restore()` (back to what the device showed when the
