@@ -128,6 +128,28 @@ describe('useWledWebSocket against a fake device', () => {
       expect(liveRequests().map((r) => r.json)).toEqual([{ lv: true }])
     })
 
+    it('stops the stream when a frame still arrives after hiding (this client held it)', async () => {
+      device.sim.applyState(red)
+      const { result } = await renderConnected()
+      const frames: LiveFrame[] = []
+      let unsubscribe = () => {}
+      act(() => {
+        unsubscribe = result.current.subscribeLive((frame) => frames.push(frame))
+      })
+      await waitFor(() => expect(frames.length).toBeGreaterThan(0))
+      // Hidden after a pause in the frames: nothing is sent yet
+      const now = Date.now()
+      vi.spyOn(Date, 'now').mockReturnValue(now + 5000)
+      act(() => unsubscribe())
+      await new Promise((r) => setTimeout(r, 50))
+      expect(liveRequests().map((r) => r.json)).toEqual([{ lv: true }])
+      // The next frame proves this client still holds the stream
+      act(() => device.sim.applyState({ bri: 100 }))
+      await waitFor(() => expect(device.sim.isStreamingLive).toBe(false))
+      expect(liveRequests().map((r) => r.json)).toEqual([{ lv: true }, { lv: false }])
+      expect(frames).toHaveLength(1)
+    })
+
     it('asks for the stream once for several subscribers', async () => {
       const { result } = await renderConnected()
       let a = () => {}

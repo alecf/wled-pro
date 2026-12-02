@@ -389,6 +389,22 @@ describe('FakeWled', () => {
       expect(b.frames).toHaveLength(0)
     })
 
+    it('also streams on a timer with liveFrameIntervalMs, until the stream stops', () => {
+      vi.useFakeTimers()
+      try {
+        sim = new FakeWled({ liveFrameIntervalMs: 40 })
+        const a = wsClient(sim)
+        a.send({ lv: true })
+        vi.advanceTimersByTime(120)
+        expect(a.frames).toHaveLength(4)
+        a.send({ lv: false })
+        vi.advanceTimersByTime(120)
+        expect(a.frames).toHaveLength(4)
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
     it('hands the stream to the last client that asked, and stops on {lv:false}', () => {
       const a = wsClient(sim)
       const b = wsClient(sim)

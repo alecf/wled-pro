@@ -55,7 +55,7 @@ Server begins streaming current LED color values (the same data as HTTP `/json/l
 binary frames, see [Live LED Data](#live-led-data)). `{"lv": false}` stops it.
 
 **Notes:**
-- Only one client can receive the live stream at a time. Requesting `{"lv": true}` from another client transfers the stream (WLED's own UI does this when its peek is open), and `{"lv": false}` from any client stops it.
+- Only one client can receive the live stream at a time. Requesting `{"lv": true}` from another client transfers the stream (WLED's own UI does this when its peek is open), and `{"lv": false}` from any client stops it. So a client should send `{"lv": false}` only while frames are still arriving to it: a frame proves it still holds the stream (WLED Pro sends it on hide if a frame came in the last 250 ms, else when the next frame arrives).
 - Send `lv` on its own: a message containing `lv` only sets the live client, and WLED ignores any state changes in it.
 - The device forgets the live client when its connection closes, so send `{"lv": true}` again after reconnecting.
 

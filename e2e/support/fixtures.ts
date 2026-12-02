@@ -30,7 +30,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   wledServer: [
     // biome-ignore lint/correctness/noEmptyPattern: Playwright fixtures require object destructuring
     async ({}, use) => {
-      const sim = new FakeWled({ rebootDowntimeMs: 1500 })
+      const sim = new FakeWled({ rebootDowntimeMs: 1500, liveFrameIntervalMs: 40 })
       const server = await startFakeWledServer({ sim })
       await use({ sim, server })
       await server.close()
