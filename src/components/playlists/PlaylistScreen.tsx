@@ -323,7 +323,10 @@ function PlaylistEditor({
                           onChange={(e) => {
                             // 0 holds the entry until it's advanced manually; WLED keeps tenths
                             const seconds = parseFloat(e.target.value)
-                            handleDurationChange(index, Number.isNaN(seconds) ? 10 : seconds)
+                            handleDurationChange(
+                              index,
+                              Number.isNaN(seconds) ? 10 : Math.min(6553, Math.max(0, seconds)),
+                            )
                           }}
                           className="w-full h-8 rounded-md border border-input bg-background px-2 py-1 text-sm"
                         />
@@ -335,9 +338,14 @@ function PlaylistEditor({
                           min="0"
                           max="255"
                           value={item.transition}
-                          onChange={(e) =>
-                            handleTransitionChange(index, parseInt(e.target.value, 10) || 7)
-                          }
+                          onChange={(e) => {
+                            // 0 is an instant transition
+                            const tenths = parseInt(e.target.value, 10)
+                            handleTransitionChange(
+                              index,
+                              Number.isNaN(tenths) ? 7 : Math.min(255, Math.max(0, tenths)),
+                            )
+                          }}
                           className="w-full h-8 rounded-md border border-input bg-background px-2 py-1 text-sm"
                         />
                       </div>

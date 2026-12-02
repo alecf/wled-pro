@@ -128,7 +128,7 @@ function LightShowEditor({
   initialName: string
   presetSettings: PresetSettings
 }) {
-  const { info, flushUpdates, controller } = useControllerContext()
+  const { state, info, flushUpdates, controller } = useControllerContext()
   const baseUrl = controller.url
   const { effects } = useEffects(baseUrl)
   const { data: palettes } = useWledPalettesWithColors(baseUrl)
@@ -244,7 +244,13 @@ function LightShowEditor({
         namePlaceholder={getSegmentLabel({ ...selectedSegment, n: '' }, globalSegments, 40).display}
         effects={effects}
         palettes={palettes ?? []}
-        hasWhite={hasWhiteChannel(info?.leds, selectedSegment.id)}
+        // seglc follows the device's running segments: use the one with the same range, if any
+        hasWhite={hasWhiteChannel(
+          info?.leds,
+          state?.seg.findIndex(
+            (s) => s.start === selectedSegment.start && s.stop === selectedSegment.stop,
+          ) ?? -1,
+        )}
         onUpdate={(updates) => segmentOps.updateSegment(selectedSegment.id, updates)}
         onBack={() => {
           setView('list')

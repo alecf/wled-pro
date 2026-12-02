@@ -26,6 +26,8 @@ describe('color', () => {
     // Auto-white (white derived from RGB) clears the bit even with rgbw
     expect(hasWhiteChannel({ lc: 1, rgbw: true }, 0)).toBe(false)
     expect(hasWhiteChannel({ lc: 3 }, 5)).toBe(true)
+    // No running segment with that range: the ANDed lc
+    expect(hasWhiteChannel({ lc: 3, seglc: [3] }, -1)).toBe(true)
     expect(hasWhiteChannel({ rgbw: true }, 0)).toBe(true)
     expect(hasWhiteChannel(undefined, 0)).toBe(false)
   })

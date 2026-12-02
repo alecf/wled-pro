@@ -22,7 +22,7 @@ export const sameRgb = (a: SegmentColor, b: SegmentColor) =>
   a[0] === b[0] && a[1] === b[1] && a[2] === b[2]
 
 /**
- * Whether segment slot `segmentId` has a white channel the user sets: the white bit (2) of its light
+ * Whether the device's running segment at index `segmentId` (-1: none) has a white channel the user sets: the white bit (2) of its light
  * capabilities (`seglc`, else the ANDed `lc`; `rgbw` on firmware without either). WLED clears
  * the bit when the bus derives white from RGB (auto-white), though colors still have 4 values.
  */
