@@ -181,7 +181,7 @@ export default defineConfig({
         'src/vite-env.d.ts',
       ],
       // A floor just under today's numbers: raise it when you add tests, never lower it
-      thresholds: { lines: 75, statements: 75, functions: 70, branches: 60 },
+      thresholds: { lines: 76, statements: 76, functions: 71, branches: 62 },
     },
   },
 })
