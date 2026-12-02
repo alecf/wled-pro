@@ -14,7 +14,7 @@ function arg(name: string, fallback: number): number {
   return i >= 0 ? Number(process.argv[i + 1]) : fallback
 }
 
-const sim = new FakeWled({ rebootDowntimeMs: arg('downtime', 1500) })
+const sim = new FakeWled({ rebootDowntimeMs: arg('downtime', 1500), liveFrameIntervalMs: 40 })
 const server = await startFakeWledServer({ sim, port: arg('port', 8787), host: '0.0.0.0' })
 console.log(`Fake WLED listening on http://127.0.0.1:${server.port} (ws at /ws)`)
 

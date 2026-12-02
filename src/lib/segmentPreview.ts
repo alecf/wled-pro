@@ -58,14 +58,14 @@ export function segmentPreviewBackground(
   return used.length > 0 ? evenGradient(used) : null
 }
 
-/** Up to `max` non-black colors from the segments' color slots, in order (a show's swatches) */
+/** Up to `max` non-black colors (white-only RGBW colors count) from the segments' color slots, in order (a show's swatches) */
 export function showSwatchColors(segments: Pick<Partial<Segment>, 'col'>[], max = 3): string[] {
   const colors: string[] = []
   for (const seg of segments) {
     for (const color of seg.col ?? []) {
       if (colors.length >= max) return colors
       if (!color || color.length < 3) continue
-      if (color[0] === 0 && color[1] === 0 && color[2] === 0) continue
+      if (color[0] === 0 && color[1] === 0 && color[2] === 0 && !color[3]) continue
       colors.push(rgb(color))
     }
   }

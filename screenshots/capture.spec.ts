@@ -75,6 +75,9 @@ test.beforeEach(async ({ page, wled, device: _ }) => {
 
 test('light shows and the show editor', async ({ page }) => {
   await expect(page.getByText('Movie Night')).toBeVisible()
+  // Peek on: the strip under the header shows what the LEDs show right now
+  await page.getByRole('button', { name: 'Peek at live LEDs' }).click()
+  await expect(page.getByRole('img', { name: 'Live LED colors' })).toBeVisible()
   await shot(page, 'shows')
   await page.getByText('Current State', { exact: true }).click()
   await shot(page, 'show-editor')
