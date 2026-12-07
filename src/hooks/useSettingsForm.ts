@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { isPlainObject } from '@/lib/configDiff'
 import type { ConfigPatch } from '@/types/wled'
 import { useSetConfig, useWledFullConfig } from './useWled'
 
@@ -51,9 +52,9 @@ export function useSettingsForm<S extends Record<string, SettingsSection>>(
         .filter(([, section]) => section.isDirty)
         .map(([key, section]) => [key, section.formData]),
     ) as { [K in keyof S]?: S[K]['formData'] }
-    if (Object.keys(edited).length > 0) {
-      await setConfig.mutateAsync(toPatch(edited))
-    }
+    const patch = Object.keys(edited).length > 0 ? toPatch(edited) : undefined
+    // Nothing to send when every edit was changed back (e.g. a changedFields patch is empty)
+    if (patch && hasValues(patch)) await setConfig.mutateAsync(patch)
     toast.success(successMessage)
     onSaved?.()
     // Re-read FIRST so the form shows the saved values, THEN clear the saved edits. Join the
@@ -77,4 +78,11 @@ export function useSettingsForm<S extends Record<string, SettingsSection>>(
     })
 
   return { isDirty, isSaving, save, handleSave }
+}
+
+/** Whether a patch sets anything (not just empty objects and undefined sections) */
+function hasValues(value: unknown): boolean {
+  if (value === undefined) return false
+  if (!isPlainObject(value)) return true
+  return Object.values(value).some(hasValues)
 }

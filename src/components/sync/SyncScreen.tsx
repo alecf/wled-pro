@@ -12,6 +12,7 @@ import { useControllerContext } from '@/contexts/ControllerContext'
 import { useConfigEdits } from '@/hooks/useConfigEdits'
 import { useSettingsForm } from '@/hooks/useSettingsForm'
 import { useWledFullConfig } from '@/hooks/useWled'
+import { changedFields } from '@/lib/configDiff'
 
 interface SyncScreenProps {
   onBack: () => void
@@ -55,7 +56,14 @@ export function SyncScreen({ onBack }: SyncScreenProps) {
   const alexaFormData = alexa.formData
   const { isDirty, isSaving, save, handleSave } = useSettingsForm(baseUrl, {
     sections: { sync, mqtt, alexa },
-    toPatch: ({ sync, mqtt, alexa }) => ({ if: { sync, mqtt, va: alexa } }),
+    // Only the changed fields: the cached sections may be older than a change made elsewhere
+    toPatch: ({ sync, mqtt, alexa }) => ({
+      if: {
+        sync: sync && changedFields(config?.if?.sync, sync),
+        mqtt: mqtt && changedFields(config?.if?.mqtt, mqtt),
+        va: alexa && changedFields(config?.if?.va, alexa),
+      },
+    }),
     successMessage: 'Sync settings saved. Some changes may require a reboot.',
   })
 

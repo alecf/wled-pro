@@ -43,6 +43,11 @@ export interface FakeWledOptions {
   rebootDowntimeMs?: number
   /** Max concurrent WebSocket clients; the oldest is dropped (default 4, like ESP32). */
   maxWsClients?: number
+  /**
+   * Also send the live client a frame this often, like WLED (~40 ms). Default 0: frames only
+   * when the stream starts and after each state change, so unit tests stay deterministic.
+   */
+  liveFrameIntervalMs?: number
   now?: () => number
   random?: () => number
 }
@@ -82,6 +87,7 @@ export class FakeWled {
   private clients: SimWsClient[] = []
   /** The client receiving the live LED stream (`{"lv":true}`); WLED has at most one */
   private liveClient: SimWsClient | null = null
+  private liveTimer: ReturnType<typeof setInterval> | null = null
   private listeners: { [K in keyof Events]: Set<Events[K]> } = {
     broadcast: new Set(),
     request: new Set(),
@@ -95,6 +101,7 @@ export class FakeWled {
       postResponse: options.postResponse ?? 'success',
       rebootDowntimeMs: options.rebootDowntimeMs ?? 0,
       maxWsClients: options.maxWsClients ?? 4,
+      liveFrameIntervalMs: options.liveFrameIntervalMs ?? 0,
       now: options.now ?? (() => Date.now()),
       random: options.random ?? Math.random,
     }
@@ -266,7 +273,7 @@ export class FakeWled {
       receive: (message) => this.receiveWs(client, message),
       close: () => {
         this.clients = this.clients.filter((c) => c !== client)
-        if (this.liveClient === client) this.liveClient = null
+        if (this.liveClient === client) this.setLiveClient(null)
       },
     }
   }
@@ -280,7 +287,7 @@ export class FakeWled {
   dropWsClients(): void {
     const clients = this.clients
     this.clients = []
-    this.liveClient = null
+    this.setLiveClient(null)
     for (const c of clients) c.close()
   }
 
@@ -293,7 +300,7 @@ export class FakeWled {
     if (!onlyV && 'lv' in body) {
       // Like ws.cpp: a message with `lv` only sets the live client (anything else in it is
       // ignored). Another client asking takes the stream over; `lv: false` from anyone stops it.
-      this.liveClient = body.lv ? client : null
+      this.setLiveClient(body.lv ? client : null)
       this.sendLiveFrame()
       return
     }
@@ -315,9 +322,19 @@ export class FakeWled {
     this.sendLiveFrame()
   }
 
+  /** Set (or clear) the live client, and run the frame timer while there is one */
+  private setLiveClient(client: SimWsClient | null) {
+    this.liveClient = client
+    if (this.liveTimer) clearInterval(this.liveTimer)
+    this.liveTimer = null
+    if (client && this.options.liveFrameIntervalMs > 0) {
+      this.liveTimer = setInterval(() => this.sendLiveFrame(), this.options.liveFrameIntervalMs)
+    }
+  }
+
   /**
-   * Send the live client a frame. Real WLED sends one every ~40 ms; the fake sends one when
-   * the stream starts and after every state change, so tests stay deterministic.
+   * Send the live client a frame: when the stream starts, after every state change, and every
+   * `liveFrameIntervalMs` if set (real WLED sends one every ~40 ms).
    */
   private sendLiveFrame() {
     this.liveClient?.send(liveFrameBinary(this.state, this.info.leds.count))

@@ -22,6 +22,7 @@ WLED Pro is an independent front end. All the hard work of driving LEDs is done 
 ### Light shows (presets)
 
 - Power, brightness and sleep timer up front, synced live with the device over WebSocket
+- Peek: tap the eye in the header for a strip of the colors the LEDs show right now
 - Play, edit and delete saved presets, with quick-load labels
 - Visual show editor: tap a segment in the strip preview to change its effect, colors,
   palette, speed, intensity and LED range

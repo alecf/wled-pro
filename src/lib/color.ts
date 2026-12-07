@@ -1,8 +1,12 @@
 import type { RGB, SegmentColor } from '@/types/wled'
 
-/** CSS `rgb(...)` for a color (an RGBW color's white channel isn't shown) */
-export function cssRgb([r, g, b]: SegmentColor): string {
-  return `rgb(${r}, ${g}, ${b})`
+/**
+ * CSS `rgb(...)` for how a color looks on the LEDs: an RGBW color's white channel is added to
+ * each of R, G and B (white LEDs light on top of the colored ones), capped at 255
+ */
+export function cssRgb([r, g, b, w = 0]: SegmentColor): string {
+  const lit = (c: number) => Math.min(255, c + w)
+  return `rgb(${lit(r)}, ${lit(g)}, ${lit(b)})`
 }
 
 /** '#rrggbb' for a color's RGB channels */

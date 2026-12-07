@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hasWhiteChannel, hexToRgb, rgbToHex, sameRgb } from './color'
+import { cssRgb, hasWhiteChannel, hexToRgb, rgbToHex, sameRgb } from './color'
 
 describe('color', () => {
   it('converts between RGB and hex', () => {
@@ -12,6 +12,12 @@ describe('color', () => {
   it('rejects strings that are not #rrggbb', () => {
     expect(hexToRgb('#fff')).toBeNull()
     expect(hexToRgb('red')).toBeNull()
+  })
+
+  it('shows an RGBW color with its white light added', () => {
+    expect(cssRgb([10, 20, 30])).toBe('rgb(10, 20, 30)')
+    expect(cssRgb([0, 0, 0, 200])).toBe('rgb(200, 200, 200)')
+    expect(cssRgb([255, 100, 0, 80])).toBe('rgb(255, 180, 80)')
   })
 
   it('compares RGB, ignoring white', () => {

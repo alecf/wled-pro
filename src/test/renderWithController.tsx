@@ -1,3 +1,4 @@
+import type { QueryClient } from '@tanstack/react-query'
 /**
  * Render a controller screen the way the `_controller` layout does: one live connection
  * to a fake device (useWledWebSocket) shared through ControllerContext.
@@ -38,9 +39,13 @@ function Connected({ baseUrl, children }: { baseUrl: string; children: ReactNode
   )
 }
 
-/** Renders `ui` once the connection has the device's state. */
-export async function renderWithController(device: FakeDevice, ui: ReactNode) {
-  const Wrapper = device.wrapper()
+/** Renders `ui` once the connection has the device's state (with `queryClient`, if given). */
+export async function renderWithController(
+  device: FakeDevice,
+  ui: ReactNode,
+  queryClient?: QueryClient,
+) {
+  const Wrapper = device.wrapper(queryClient)
   const result = render(
     <Wrapper>
       <Connected baseUrl={device.baseUrl}>{ui}</Connected>

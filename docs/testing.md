@@ -68,7 +68,8 @@ Integration tests live in `src/test/integration/*.integration.test.ts(x)`.
 ### Screen tests
 
 Screens that read `useControllerContext()` render through
-`renderWithController(device, <Screen onBack={() => {}} />)` (`src/test/renderWithController.tsx`),
+`renderWithController(device, <Screen onBack={() => {}} />)` (`src/test/renderWithController.tsx`;
+pass a `QueryClient` as the third argument to refetch from the test),
 which opens a real `useWledWebSocket` connection to the fake device, like the `_controller`
 layout does. Drive the screen with `@testing-library/user-event` and assert what the device
 received (`sim.cfg`, `sim.state`, `sim.presets`, `sim.files`), not hooks or props: those tests
@@ -117,8 +118,9 @@ external change), `POST /__sim/reset`, `POST /__sim/offline?ms=1500`.
 ### Not simulated (yet)
 
 Effect rendering (the live LED stream, `{"lv":true}` and `/json/live`, shows each segment's
-primary color, and sends a WebSocket frame when the stream starts and after each state change
-instead of every 40 ms), `ps` range syntax, playlist timing/advance, timers,
+primary color, and sends a WebSocket frame when the stream starts and after each state change,
+plus every `liveFrameIntervalMs` if set: the dev server and e2e fixtures use 40 ms like WLED,
+unit tests leave it off so they stay deterministic), `ps` range syntax, playlist timing/advance, timers,
 nightlight countdown, UDP/E1.31/MQTT, 2D specifics, usermods, the legacy `/win` API and
 OTA PIN enforcement. Follow-ups: a capture script that records a real device into a
 realistic fixture (~180 effects, ~70 palettes), and a `page.route`/`routeWebSocket`
