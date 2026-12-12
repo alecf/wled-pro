@@ -94,7 +94,7 @@ WLED Pro over HTTP from your own network avoids both.
 ## Development
 
 This project uses [Bun](https://bun.sh) as its package manager and script runner; Vite,
-Vitest and Playwright run on Node (see `engines` in `package.json`).
+Vitest and Playwright run on Node 26, the latest LTS (see `engines` in `package.json`).
 
 ```bash
 bun run dev             # Start the dev server
