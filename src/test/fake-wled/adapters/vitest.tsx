@@ -37,7 +37,7 @@ function createTestQueryClient() {
  * `fetch(url, { body })` is covered: a `Request` built with a jsdom FormData body
  * has already lost its filenames. XHR uploads (/update) keep them without help.
  *
- * Also point the global `File` at Node's while active: on Node 26, undici's
+ * Also point the global `File` at Node's while active: on current Node (checked on 26), undici's
  * multipart parser (used when the fake device reads an upload via
  * `request.formData()`) builds parts with the global `File` and rejects
  * jsdom's. The app never constructs `File` itself, and Vitest's jsdom
