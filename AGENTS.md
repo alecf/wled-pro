@@ -34,7 +34,7 @@ See [docs/testing.md](docs/testing.md) for the fake WLED device (Vitest via useF
 
 ### Node version
 
-Bun is only the package manager/script runner: `vite`, `vitest` and `playwright` run on Node. The supported range is `engines.node` in `package.json` (currently set by jsdom 30 / Vitest 5); CI pins Node via `actions/setup-node` in `.github/workflows/`. When a dependency upgrade raises its Node floor, update both.
+Bun is only the package manager/script runner: `vite`, `vitest` and `playwright` run on Node. The supported range is `engines.node` in `package.json`; it starts at the latest Node LTS (currently 26), which CI pins via `actions/setup-node` in every workflow that runs Node (`ci.yml`, `smoke-test.yml`). When a new LTS ships, or a dependency upgrade raises its Node floor, update both, along with the `@types/node` major, the setup-node comments, and the version named in `README.md` and `.github/workflows/README.md`. The dependencies themselves still accept Node 22 and 24; 26 is project policy.
 
 ### CI
 

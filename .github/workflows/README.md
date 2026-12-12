@@ -46,8 +46,9 @@ workflow here deploys the app.
 
 - Dependabot (`.github/dependabot.yml`) bumps the actions weekly, grouped in one
   pull request.
-- Node is pinned with `actions/setup-node` in the CI and E2E workflows. Keep it inside
-  `engines.node` in `package.json`, and update both when a dependency raises
-  its Node floor.
+- Node is pinned to the latest LTS (currently 26) with `actions/setup-node` in the
+  CI and E2E workflows. Keep both at the same version, matching the minimum of
+  `engines.node` in `package.json`, and update them all when a new LTS ships or
+  a dependency raises its Node floor.
 - Branch protection can require the `test` and `smoke-test` checks by name, so
   rename a job only together with its branch protection rule.
