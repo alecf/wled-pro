@@ -59,9 +59,7 @@ export interface SimUploadedFile {
 }
 
 type SimRequestBody =
-  | string
-  | { files: SimUploadedFile[]; fields: Record<string, string> }
-  | undefined
+  string | { files: SimUploadedFile[]; fields: Record<string, string> } | undefined
 
 export interface SimRequest {
   method: string
