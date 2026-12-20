@@ -4,8 +4,7 @@ import type { Segment } from '@/types/wled'
  * Unified representation of LED ranges as either segments or gaps
  */
 export type LedRangeItem =
-  | { type: 'segment'; segment: Segment }
-  | { type: 'gap'; start: number; stop: number }
+  { type: 'segment'; segment: Segment } | { type: 'gap'; start: number; stop: number }
 
 /**
  * Convert segments to a unified list including gaps.
